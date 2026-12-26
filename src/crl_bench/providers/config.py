@@ -49,6 +49,10 @@ class ModelConfig(BaseModel):
     # USD per million tokens; None means a local model, costing 0.0.
     price_in_per_mtok: float | None = Field(default=None, ge=0)
     price_out_per_mtok: float | None = Field(default=None, ge=0)
+    # False when the server ignores temperature and seed (e.g. the Claude CLI bridge). The run
+    # key still carries the configured values (so existing caches stay valid), but reports say
+    # the trials are not seeded draws at that temperature.
+    honours_sampling_params: bool = True
 
     def resolve_api_key(self) -> str | None:
         """Read the key from the named env var. Raises without echoing any value."""

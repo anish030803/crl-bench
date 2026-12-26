@@ -43,6 +43,7 @@ from crl_bench.evaluation.score import (
     rq4_pass_at_1,
     rq4_pass_hat_k,
     secondary_match_rate,
+    secondary_match_rate_gold_present,
     section_hit_at_k,
     select_records,
     t1_prf,
@@ -205,6 +206,20 @@ def test_secondary_match_rate_is_separate_from_accuracy() -> None:
     ]
     assert secondary_match_rate(samples) == pytest.approx(3 / 4)
     assert accuracy(samples) == pytest.approx(3 / 4)
+
+
+def test_secondary_match_gold_present_excludes_both_absent() -> None:
+    samples = [
+        s2(1, gold_secondary=CE, secondary=CE),
+        s2(2, gold_secondary=CE, secondary=None),
+        s2(3, gold_secondary=None, secondary=None),  # both absent: excluded here
+        s2(4, gold_secondary=None, secondary=None),
+    ]
+    assert secondary_match_rate(samples) == pytest.approx(3 / 4)
+    assert secondary_match_rate_gold_present(samples) == pytest.approx(1 / 2)
+    never = [s2(i, gold_secondary=None, secondary=None) for i in range(3)]
+    assert secondary_match_rate(never) == pytest.approx(1.0)
+    assert secondary_match_rate_gold_present(never) is None
 
 
 # --- T3 hierarchy --------------------------------------------------------------------------
@@ -683,6 +698,17 @@ def test_render_score_lists_incomplete_groups_and_missing(
     assert "missing 1 (absent 1, error 0)" in report
     assert "1 incomplete groups excluded" in report
     assert "crl-b#g2 trial 1 (absent)" in report
+    assert "**INCOMPLETE: 1 of" in report
+    with pytest.raises(ScoreError, match="--allow-missing"):
+        render_score(
+            _setup(), golds, letters, t1, dropped, cache2, real_catalogs, n_resamples=20,
+            allow_missing=False,
+        )  # fmt: skip
+    complete = render_score(
+        _setup(), golds, letters, t1, t23, _cache, real_catalogs, n_resamples=20,
+        allow_missing=False,
+    )  # fmt: skip
+    assert "INCOMPLETE" not in complete
 
 
 def test_t3_sample_resolves_on_the_letter_date(real_catalogs: Catalogs) -> None:

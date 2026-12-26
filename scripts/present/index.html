@@ -384,7 +384,7 @@ function renderHeat(ov){
   t.append(tb);
   const vals=(f)=>ov.models.map(m=>f(m)).filter(v=>v&&v.value!=null).map(v=>v.value);
   const t2=vals(m=>m.score_rag&&m.score_rag.metrics.t2_accuracy),rc=vals(m=>m.score&&m.score.metrics.t1_recall);
-  if(t2.length&&rc.length)$("headline").textContent=`Given a problem and some guidance to read, every model sorts it correctly ${Math.min(...t2)>=.85?"about 9 times in 10":"most of the time"} (${pct(Math.min(...t2))} to ${pct(Math.max(...t2))}). Reading a whole letter, no model finds more than ${pct(Math.max(...rc))} of the problems. AI can help, but a person still has to read the letter.`;
+  if(t2.length&&rc.length)$("headline").textContent=`Early results on the 5 development letters only (most problems come from a single letter, and the labels were drafted by Claude, which favours the Claude model): given a problem and some guidance to read, the models sort it correctly ${pct(Math.min(...t2))} to ${pct(Math.max(...t2))} of the time. Reading a whole letter, no model finds more than ${pct(Math.max(...rc))} of the problems. AI can help, but a person still has to read the letter.`;
 }
 function renderModels(ov){
   $("modellist").textContent=ov.models.map(m=>m.name+" ("+m.kind+")").join("; ")+".";

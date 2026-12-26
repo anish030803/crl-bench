@@ -12,7 +12,7 @@ authors = [
 ]
 dependencies = [
     "bm25s==0.3.11",
-    "httpx2>=2.13",
+    "httpx2>=2.13,<3",
     "numpy>=2.5.4",
     "openai>=3.28,<4",
     "pillow>=12.3.0",

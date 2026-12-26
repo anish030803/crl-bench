@@ -155,8 +155,21 @@ def matrix_from_items(spec: str, condition: Condition, corpus: str, retriever: s
 
 
 def git_tag_exists(tag: str) -> bool:
-    """Whether the repo this code lives in has the tag (not the process cwd's repo)."""
-    return bool(_git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}"], _REPO_ROOT))
+    """Whether the repo this code lives in has the tag (not the process cwd's repo).
+
+    A ``gold-<version>`` tag must also be the freeze: the tagged commit's
+    ``data/gold/<version>/gold-<version>.meta.json`` must be byte-identical to the file on disk.
+    A bare ``git tag gold-v1`` on some other commit therefore does not unlock the test split.
+    """
+    if not _git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}"], _REPO_ROOT):
+        return False
+    if not tag.startswith("gold-"):
+        return True
+    version = tag.removeprefix("gold-")
+    rel = f"data/gold/{version}/gold-{version}.meta.json"
+    tagged = _git(["rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}:{rel}"], _REPO_ROOT)
+    on_disk = _git(["hash-object", "--", rel], _REPO_ROOT)
+    return bool(tagged) and tagged == on_disk
 
 
 def require_default_split_inputs(

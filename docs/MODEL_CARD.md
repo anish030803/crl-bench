@@ -120,7 +120,7 @@ Confidence intervals: cluster bootstrap over application families (D-006).
 - **Labels (D-024a amendment, 2026-11-18):** AI-only labels: no human validation (D-024 amendment). The human check was dropped
   and replaced by a multi-agent AI review of all 78 letters and a blind AI re-annotation of 10 (AI-to-AI agreement, not
   accuracy). The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement
-  overstates accuracy. The evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude.
+  overstates accuracy. The labeler is Claude. The primary evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude; a Claude model scored against these labels (the exploratory Claude Sonnet runs) shares the labeler's family, is favoured by that bias, and is not comparable with them.
 - **Test:** the gold sample, 78 letters in 61 families from the 220 test letters
   (`data/manifests/gold-sample-2026-10-05.json`); gold items `TBD at gold freeze (D-016)`. Gold-free
   metrics (such as citation validity) may use all 220 test letters (D-016 item 6).
@@ -206,7 +206,7 @@ conditions. These numbers say the pipeline runs and parses. They say nothing abo
   segmentation, which could favour some evaluated models over others, and no Claude model is evaluated (D-023 item 6).
 - **AI-only labels: no human validation (D-024 amendment).** The non-expert human check was dropped (D-024a); the labels were
   reviewed only by AI agents of the labeler's own model family, whose errors are correlated with the labeler's, so agreement
-  figures overstate accuracy. The evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude.
+  figures overstate accuracy. The labeler is Claude. The primary evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude; a Claude model scored against these labels (the exploratory Claude Sonnet runs) shares the labeler's family, is favoured by that bias, and is not comparable with them.
 - The AI check is not independent of the labels: 7 of the 10 check letters had already been corrected by same-family review
   agents, and the blind annotators shared the labeler's codebook, output format and model family. They agree with each other
   more than with silver and each found deficiencies silver lacks, which points to a recall gap in silver (`docs/DATASHEET.md`,

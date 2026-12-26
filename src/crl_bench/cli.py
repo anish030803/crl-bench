@@ -2606,6 +2606,13 @@ def score_command(
         "configs/retrieval.yaml"
     ),
     export: Annotated[str, typer.Option(help="Letters export date (YYYY-MM-DD).")] = "2026-10-05",
+    allow_missing: Annotated[
+        bool,
+        typer.Option(
+            "--allow-missing",
+            help="Score even if expected samples are missing (the report is marked INCOMPLETE).",
+        ),
+    ] = False,
 ) -> None:
     """Score a model's cached runs against gold (aggregates only; deterministic).
 
@@ -2644,6 +2651,7 @@ def score_command(
             catalog_dir=catalog_dir,
             runs_dir=runs_dir,
             export=export,
+            allow_missing=allow_missing,
         )
     except _CLI_ERRORS as exc:
         _fail(exc, "score")

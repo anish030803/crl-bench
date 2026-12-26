@@ -33,6 +33,7 @@ import os
 import re
 import subprocess
 import uuid
+import warnings
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -688,6 +689,12 @@ def check_trial_config(model_cfg: ModelConfig, trials: int) -> None:
             f"{model_cfg.name}: {trials} trials need temperature > 0 and a seed; otherwise they "
             f"are identical copies (temperature={model_cfg.params.temperature}, "
             f"seed={model_cfg.params.seed})"
+        )
+    if trials > 1 and not model_cfg.honours_sampling_params:
+        warnings.warn(
+            f"{model_cfg.name}: the server ignores temperature and seed; the {trials} trials are "
+            "unseeded draws at the server's own settings, not reproducible",
+            stacklevel=2,
         )
 
 

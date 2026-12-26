@@ -2,7 +2,7 @@
 
 Labels: AI-only silver (D-024 amendment), no human validation. The silver labels are the final AI labels (after the multi-agent review). This report measures them; it changes none.
 
-**AI-only labels: no human validation (D-024 amendment). The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy. The evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude. Every metric computed against these labels is agreement with AI-only silver labels, not accuracy.**
+**AI-only labels: no human validation (D-024 amendment). The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy. The labeler is Claude. The primary evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude; a Claude model scored against these labels (the exploratory Claude Sonnet runs) shares the labeler's family, is favoured by that bias, and is not comparable with them. Every metric computed against these labels is agreement with AI-only silver labels, not accuracy.**
 
 **The annotators are AI reviewers.** AI1 and AI2 are fresh AI agents that re-annotated the check letters independently from scratch, without access to the silver labels. This measures AI-to-AI agreement, not accuracy: no human and no expert checked any label.
 
@@ -85,7 +85,7 @@ Both are blind AI annotators of the same model family, so their errors are corre
 
 - AI-only labels: no human validation (D-024 amendment).
 - The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy.
-- The evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude.
+- The labeler is Claude. The primary evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude; a Claude model scored against these labels (the exploratory Claude Sonnet runs) shares the labeler's family, is favoured by that bias, and is not comparable with them.
 - The sample is 10 letters. Rates are descriptive; no confidence interval is claimed and no threshold is tested.
 - Full double annotation and its agreement milestones (M1 pilot kappa, M2 kappa on the double list) are dropped (D-024 item 7). The kappa above is descriptive only.
 - The check changes no silver label: no correction is applied (D-024 item 2).

@@ -286,8 +286,8 @@ Full double annotation, adjudication and the M1/M2 kappa milestones are dropped 
 ### 7a. AI-only path (D-024 amendment, 2026-11-18)
 
 The human check (steps 3 to 6) is dropped; **AI-only labels: no human validation (D-024 amendment)**. The reviewers and annotators
-are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy; the evaluated models
-(Qwen2.5-14B, Mistral-Small-24B) are not Claude. Anish does not annotate and must not see model outputs before the freeze.
+are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy; the primary evaluated models
+(Qwen2.5-14B, Mistral-Small-24B) are not Claude. The labeler is Claude, so the exploratory Claude Sonnet runs share its family, are favoured by that bias, and are not comparable with the primary models. Anish does not annotate and must not see model outputs before the freeze.
 
 ```bash
 # A. 4 AI reviewer agents (a quarter of the 78 letters each) propose corrections with a codebook rule; an adjudicator agent

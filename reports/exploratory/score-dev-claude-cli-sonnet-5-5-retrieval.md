@@ -8,7 +8,7 @@ Aggregates only: no letter text, no quotes, no per-item labels. All CIs are perc
 
 - gold: v1, split `dev`; not a headline result
 - Labels: AI-only silver (D-024 amendment), no human validation
-- AI-only labels: no human validation (D-024 amendment). The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy. The evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude. Every metric computed against these labels is agreement with AI-only silver labels, not accuracy.
+- AI-only labels: no human validation (D-024 amendment). The reviewers and annotators are the same model family as the labeler, so their errors are correlated and agreement overstates accuracy. The labeler is Claude. The primary evaluated models (Qwen2.5-14B, Mistral-Small-24B) are not Claude; a Claude model scored against these labels (the exploratory Claude Sonnet runs) shares the labeler's family, is favoured by that bias, and is not comparable with them. Every metric computed against these labels is agreement with AI-only silver labels, not accuracy.
 - model: `claude-cli-sonnet-5-5` @ `claude-sonnet-5-5@claude-cli-2.1.337`; condition `retrieval` (T1 is always scored closed-book: the T1 call has no context)
 - T1 prompt: `t1_extraction.v2` (sha256 72b698cf8d8d7173643012a5df4ff4f80d3f2e7b999160fd766bc52be36dd5f4)
 - T2+T3 prompt: `t2t3_classify_map_rag.v1` (sha256 988895769c333451dd650c2f13cd146839e15dbcef26f57c82c3f6bf9b6a78d9)

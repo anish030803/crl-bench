@@ -22,6 +22,8 @@ from crl_bench.annotation.freeze import load_gold
 from crl_bench.annotation.tasks import load_canonical
 from crl_bench.evaluation.quotes import match_quote
 from crl_bench.evaluation.t1 import t1_match
+from crl_bench.hashing import canonical_json, sha256_text
+from crl_bench.runs.runner import deficiency_item
 from crl_bench.schemas import ClassificationMappingOutput, ExtractionOutput
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,7 +191,7 @@ def overview() -> dict[str, Any]:
             "corpus_chunks": corpus["chunk_count"],
             "label_source": (
                 "AI-assisted labeling (drafted with Claude Opus 5.5),"
-                " under review by domain experts"
+                " under review by domain experts; Claude-drafted labels favour the Claude model"
             ),
             "sources": [
                 f"data/manifests/split-{EXPORT}.json",
@@ -212,23 +214,42 @@ def _gold_and_text() -> tuple[dict[str, Any], dict[str, str]]:
 
 
 @cache
+def _expected_inputs() -> dict[str, str]:
+    """item id -> input_sha256 of the current gold (same rule as the score report)."""
+    golds, texts = _gold_and_text()
+    want = {lid: sha256_text(canonical_json({"letter_text": texts[lid]})) for lid in golds}
+    for lid, g in golds.items():
+        for gi, d in enumerate(g.deficiencies):
+            item = f"{lid}#g{gi + 1}"
+            want[item] = sha256_text(canonical_json(dict(deficiency_item(item, d.quote).fields)))
+    return want
+
+
+@cache
 def _records() -> dict[tuple[str, str, str, str, str, int], dict[str, Any]]:
-    """(model, version, task, prompt sha, item, trial) -> cached closed-book record (any status)."""
-    idx = {}
-    for f in (ROOT / "runs/cache").glob("*/*.json"):
+    """(model, version, task, prompt sha, item, trial) -> cached closed-book record (any status).
+
+    Like the score report, a record whose input hash is not the current gold's is stale and
+    skipped. Files are read in sorted order and an ok record beats an error one, so the choice
+    never depends on filesystem listing order.
+    """
+    want = _expected_inputs()
+    idx: dict[tuple[str, str, str, str, str, int], dict[str, Any]] = {}
+    for f in sorted((ROOT / "runs/cache").glob("*/*.json")):
         r = json.loads(f.read_text("utf-8"))
         k = r["key"]
-        if k["condition"] == "closed_book":
-            idx[
-                (
-                    k["model"],
-                    k["model_version"],
-                    k["task"],
-                    k["prompt_sha256"],
-                    k["item_id"],
-                    k["trial_id"],
-                )
-            ] = r
+        if k["condition"] != "closed_book" or want.get(k["item_id"]) != k.get("input_sha256"):
+            continue
+        slot = (
+            k["model"],
+            k["model_version"],
+            k["task"],
+            k["prompt_sha256"],
+            k["item_id"],
+            k["trial_id"],
+        )
+        if slot not in idx or (idx[slot]["status"] != "ok" and r["status"] == "ok"):
+            idx[slot] = r
     return idx
 
 
@@ -319,6 +340,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj).encode(), "application/json")
 
     def do_GET(self) -> None:
+        host = (self.headers.get("Host") or "").lower()
+        if host not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):  # DNS-rebinding guard
+            return self._json({"error": "unexpected Host header"}, 403)
         u = urlparse(self.path)
         if u.path == "/":
             return self._send(200, STATIC.read_bytes(), "text/html; charset=utf-8")

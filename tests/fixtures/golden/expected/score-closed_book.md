@@ -41,6 +41,7 @@ Predicted quotes are matched to gold spans one-to-one (IoU >= 0.5 on furniture-f
 - abstentions: 0 (on UNREADABLE items 0); abstention precision undefined, recall undefined
 - failed samples (format_failure or refusal), counted incorrect on readable items: 0
 - secondary-match rate (answered readable samples; not part of accuracy): 1.000; 95% CI [1.000, 1.000] (50 of 50 resamples defined) ⚠ few clusters (3 families): CI unreliable
+- secondary-match rate where the gold has a secondary (both-absent matches excluded): undefined; 95% CI undefined (no defined resamples of 50) ⚠ few clusters (3 families): CI unreliable
 - risk-coverage over 12 answered readable samples (answered fraction 1.000 of 12 readable samples; expected error rate of the most confident fraction, ties averaged over random tie-breaking):
 
 | coverage | error |

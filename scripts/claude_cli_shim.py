@@ -7,6 +7,11 @@ Each request is one fresh `claude -p` call: no tools, no MCP, no settings, no se
 run from an empty folder so no CLAUDE.md is loaded. The system message replaces Claude Code's
 system prompt; a json_schema response_format is passed to --json-schema.
 Not controllable through the CLI: temperature, seed, max_tokens (they are ignored).
+
+Browser guard: a web page the user visits can POST to 127.0.0.1, so a request is refused unless
+its Host is this loopback address, it sends no Origin header (browsers always send one on a
+cross-site POST; the benchmark's HTTP client never does) and its Content-Type is
+application/json (which a page cannot send cross-site without a CORS preflight, never answered).
 """
 
 from __future__ import annotations
@@ -62,6 +67,19 @@ def call_claude(system: str, user: str, schema: dict | None) -> dict:
     return out
 
 
+_HOSTS = frozenset(f"{h}:{args.port}" for h in ("127.0.0.1", "localhost"))
+
+
+def refused(headers: object) -> str | None:
+    """Why a request is refused by the browser guard, or None to serve it."""
+    get = headers.get  # type: ignore[attr-defined]
+    if (get("Host") or "").lower() not in _HOSTS:
+        return "unexpected Host header"
+    if get("Origin") is not None:
+        return "browser requests are not served"
+    return None
+
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code: int, obj: dict) -> None:
         body = json.dumps(obj).encode()
@@ -72,6 +90,8 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
+        if (why := refused(self.headers)) is not None:
+            return self._send(403, {"error": {"message": why}})
         if self.path.rstrip("/") == "/v1/models":
             self._send(200, {"object": "list", "data": [{"id": args.model, "object": "model"}]})
         elif self.path.rstrip("/") == "/version":
@@ -80,6 +100,11 @@ class H(BaseHTTPRequestHandler):
             self._send(404, {"error": {"message": "not found"}})
 
     def do_POST(self) -> None:
+        if (why := refused(self.headers)) is not None:
+            return self._send(403, {"error": {"message": why}})
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            return self._send(415, {"error": {"message": "Content-Type must be application/json"}})
         if self.path.rstrip("/") != "/v1/chat/completions":
             return self._send(404, {"error": {"message": "not found"}})
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))

@@ -133,8 +133,8 @@ validation (D-024 amendment).** Four independent AI reviewer agents each reviewe
 and proposed corrections; an adjudicator agent accepted or rejected each (`reports/silver-review-log.md`, counts only), and the
 accepted corrections produced the final silver. Two fresh AI agents re-annotated the 10 check letters blind to the silver labels;
 `reports/silver-check.md` reports AI-to-AI agreement, not accuracy. The reviewers and annotators are the same model family as
-the labeler, so their errors are correlated and agreement overstates accuracy. The evaluated models (Qwen2.5-14B,
-Mistral-Small-24B) are not Claude. Frozen meta: `label_source: "ai_only_silver"`.
+the labeler, so their errors are correlated and agreement overstates accuracy. The primary evaluated models (Qwen2.5-14B,
+Mistral-Small-24B) are not Claude. The labeler is Claude, so the exploratory Claude Sonnet runs share its family, are favoured by that bias, and are not comparable with the primary models. Frozen meta: `label_source: "ai_only_silver"`.
 
 **Limits of the AI check (review of PR #12, 2026-11-19).** The blind check is not independent of the AI review: 7 of the 10
 check letters had already been corrected by review agents of the same model family. The blind annotators (AI1, AI2) were the

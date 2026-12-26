@@ -500,7 +500,16 @@ def abstention(samples: Sequence[T2Sample]) -> tuple[float | None, float | None]
 
 
 def secondary_match_rate(samples: Sequence[T2Sample]) -> float | None:
+    """D-016 definition: both absent counts as a match, so never predicting a secondary scores
+    well wherever the gold has none. See ``secondary_match_rate_gold_present``."""
     ans = [s for s in readable(samples) if s.answered]
+    return _ratio(sum(s.secondary == s.gold_secondary for s in ans), len(ans))
+
+
+def secondary_match_rate_gold_present(samples: Sequence[T2Sample]) -> float | None:
+    """Secondary-match rate on answered readable samples whose gold has a secondary category:
+    the informative part of the D-016 rate (a model that never predicts one scores 0 here)."""
+    ans = [s for s in readable(samples) if s.answered and s.gold_secondary is not None]
     return _ratio(sum(s.secondary == s.gold_secondary for s in ans), len(ans))
 
 
@@ -1240,6 +1249,13 @@ def _t2_section(samples: Sequence[T2Sample], n_resamples: int) -> list[str]:
             _boot(samples, fam, secondary_match_rate, n_resamples),
         )
     )
+    out.append(
+        _line(
+            "secondary-match rate where the gold has a secondary (both-absent matches excluded)",
+            secondary_match_rate_gold_present(samples),
+            _boot(samples, fam, secondary_match_rate_gold_present, n_resamples),
+        )
+    )
     rc = risk_coverage(samples)
     out.append(
         f"- risk-coverage over {len(_confident(samples))} answered readable samples "
@@ -1439,8 +1455,14 @@ def render_score(
     expected_trials: int | None = None,
     n_resamples: int = N_RESAMPLES,
     rag: RagContext | None = None,
+    allow_missing: bool = True,
 ) -> str:
-    """Render the score report. Aggregates only; the same inputs give the same bytes."""
+    """Render the score report. Aggregates only; the same inputs give the same bytes.
+
+    Missing samples (absent, or error records) are not scored, so they shrink that model's
+    denominators: two models with different gaps are scored on different item sets. With
+    ``allow_missing=False`` any gap is refused; with it, the report carries a prominent warning.
+    """
     family_of = {lid: info.family for lid, info in letters.items()}
     items = gold_item_index(golds, family_of)
     index = {i.item_id: i for i in items}
@@ -1475,6 +1497,12 @@ def render_score(
     expected = _expected(setup, golds, items, letters, trial_ids, rag)
     gaps = missing_runs(expected, cache)
     by_reason = Counter(m.reason for m in gaps)
+    if gaps and not allow_missing:
+        raise ScoreError(
+            f"{len(gaps)} expected sample(s) missing (absent {by_reason['absent']}, error "
+            f"{by_reason['error']}); missing samples would shrink the denominators. Re-run them, "
+            "or pass --allow-missing to score the subset with a warning"
+        )
     n_def = sum(len(g.deficiencies) for g in golds)
     n_unread = sum(d.unreadable for g in golds for d in g.deficiencies)
     undated = sum(letters[g.letter_id].letter_date is None for g in golds)
@@ -1482,6 +1510,13 @@ def render_score(
     out: list[str] = []
     if setup.split == "dev":
         out += [f"> **{DEV_BANNER}**", ""]
+    if gaps:
+        out += [
+            f"> **INCOMPLETE: {len(gaps)} of {len(expected)} expected samples are missing and "
+            "not scored. The metrics cover a subset of items and are not comparable with a "
+            "complete run of another model.**",
+            "",
+        ]
     out += [
         f"# Score report: {setup.model} on gold {setup.gold_version} ({setup.split})",
         "",
@@ -1742,6 +1777,7 @@ def run_score(
     corpus_dir: Path | None = None,
     retrieval_config: Path | None = None,
     tag_exists: Callable[[str], bool],
+    allow_missing: bool = True,
 ) -> str:
     """Load gold and the run cache and render the report.
 
@@ -1880,4 +1916,5 @@ def run_score(
         expected_trials=trials,
         n_resamples=n_resamples,
         rag=rag,
+        allow_missing=allow_missing,
     )

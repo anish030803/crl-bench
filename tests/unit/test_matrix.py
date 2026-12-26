@@ -787,3 +787,24 @@ def test_an_empty_models_override_is_refused_by_contexts_and_run(tmp_path: Path)
     )  # fmt: skip
     assert res.exit_code == 1
     assert "lists no model alias" in res.output
+
+
+def test_gold_tag_must_point_at_the_freeze(monkeypatch: pytest.MonkeyPatch) -> None:
+    from crl_bench.runs import matrix as mx
+
+    blobs: dict[str, str | None] = {"tagged": "aaa", "disk": "aaa"}
+
+    def fake_git(args: list[str], _cwd: object) -> str | None:
+        if args[:3] == ["rev-parse", "-q", "--verify"] and ":" not in args[3]:
+            return "c0ffee"  # the tag exists
+        if args[0] == "rev-parse":
+            return blobs["tagged"]
+        return blobs["disk"]  # hash-object
+
+    monkeypatch.setattr(mx, "_git", fake_git)
+    assert mx.git_tag_exists("gold-v1")
+    blobs["tagged"] = "bbb"  # tag on a commit whose frozen meta differs
+    assert not mx.git_tag_exists("gold-v1")
+    blobs["tagged"] = None  # tag on a commit without the frozen meta
+    assert not mx.git_tag_exists("gold-v1")
+    assert mx.git_tag_exists("v1.0.0")  # other tags only need to exist

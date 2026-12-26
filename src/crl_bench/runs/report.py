@@ -143,6 +143,11 @@ def render_run_report(
     w(f"- matrix `{m.name}` ({m.split}), file sha256 `{matrix_sha256}`; trials {m.trials}")
     w(f"- model `{model}`, version `{version}`; temperature {cfg.params.temperature}, "
       f"seed {cfg.params.seed}")  # fmt: skip
+    if not cfg.honours_sampling_params:
+        w(
+            "- **the server ignores temperature and seed: the values above are recorded in the run "
+            "keys but had no effect, so trials are not seeded or reproducible draws**"
+        )
     for label, vals in (
         ("model digests", {r.model_digest_full for r in recs.values() if r.model_digest_full}),
         ("server versions", {r.server_version for r in recs.values() if r.server_version}),
