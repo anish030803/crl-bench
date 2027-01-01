@@ -7,6 +7,10 @@
 
 **A citation-grounded benchmark for AI models reading FDA Complete Response Letters (CRLs).**
 
+> Co-developed by **Ruthvik Nath Bandari** and **Anish Indurthy**. This is Anish's copy of the
+> [original repository](https://github.com/Ruthvik-Bandari/crl-bench), with fixes from a later
+> code review (Claude-bias disclosure, missing-sample handling, demo and security hardening).
+
 When FDA cannot approve a drug or biologic application, it sends a Complete Response Letter
 listing every deficiency the sponsor must resolve. FDA now publishes these letters through
 openFDA. CRL-Bench tests whether language models can read them the way a regulatory reviewer
